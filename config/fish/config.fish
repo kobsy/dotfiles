@@ -68,6 +68,14 @@ set -x OBJC_DISABLE_INITIALIZE_FORK_SAFETY YES
 # Avoid a weird error with Ruby's pg gem
 set -x PGGSSENCMODE disable
 
+# Use Homebrew's CA bundle (like ~/.curlrc); macOS's /etc/ssl/cert.pem still
+# trusts the compromised eMudhra intermediates (Oct 2026). Git uses Apple's
+# libcurl, which ignores ~/.curlrc. Drop once macOS ships a patched bundle.
+if test -e /opt/homebrew/etc/ca-certificates/cert.pem
+    set -x SSL_CERT_FILE /opt/homebrew/etc/ca-certificates/cert.pem
+    set -x GIT_SSL_CAINFO $SSL_CERT_FILE
+end
+
 # Find the Perl Git library installed by Xcode, necessary when using an encrypted .netrc file
 if test -e /Library/Developer/CommandLineTools/usr/share/git-core/perl
     set -x PERLLIB /Library/Developer/CommandLineTools/usr/share/git-core/perl $PERLLIB
